@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>متجر المغيربي للشحن الرقمي</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body { font-family: 'Tajawal', sans-serif; }
+        .nav-card.active {
+            background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+            border-color: #06b6d4;
+            box-shadow: 0 8px 25px -5px rgba(6, 182, 212, 0.35);
+            transform: translateY(-2px);
+        }
+        .amount-card.active { border-color: #06b6d4; background-color: #0f172a; }
+    </style>
+</head>
+<body class="bg-slate-900 text-slate-100 min-h-screen flex flex-col justify-between font-sans">
+
+    <nav class="bg-slate-800/90 border-b border-slate-700 sticky top-0 z-50">
+        <div class="max-w-5xl mx-auto px-4 py-3.5 flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 bg-gradient-to-tr from-cyan-500 to-blue-600 rounded-xl flex items-center justify-center font-black text-xl text-slate-950">M</div>
+                <span class="font-extrabold text-xl bg-gradient-to-r from-white to-cyan-400 bg-clip-text text-transparent">متجر المغيربي</span>
+            </div>
+            <a href="/admin.html" target="_blank" class="bg-slate-700 hover:bg-slate-600 text-xs px-3.5 py-2 rounded-xl border border-slate-600 text-cyan-400 font-bold">
+                <i class="fa-solid fa-user-gear ml-1"></i> لوحة الأدمن
+            </a>
+        </div>
+    </nav>
+
+    <main class="max-w-4xl mx-auto px-4 py-8 flex-1 w-full">
+        <div class="mb-8 text-center sm:text-right">
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-white mb-2">متجر المغيربي للشحن الفوري</h1>
+            <p class="text-slate-400 text-sm">اختر القسم، حدد العنصر المطلوب، واشحن حسابك فوراً</p>
+        </div>
+
+        <div class="mb-8">
+            <div class="grid grid-cols-2 gap-4 max-w-xl mx-auto sm:max-w-none">
+                <button onclick="switchCategory('games', this)" id="btn-games" class="nav-card active aspect-square p-5 rounded-2xl bg-slate-800 border-2 border-cyan-500 flex flex-col items-center justify-center text-center">
+                    <i class="fa-solid fa-gamepad text-3xl sm:text-4xl text-emerald-400 mb-2"></i>
+                    <div class="font-bold text-white">شحن الألعاب</div>
+                </button>
+
+                <button onclick="switchCategory('live', this)" id="btn-live" class="nav-card aspect-square p-5 rounded-2xl bg-slate-800 border-2 border-slate-700 flex flex-col items-center justify-center text-center">
+                    <i class="fa-solid fa-video text-3xl sm:text-4xl text-purple-400 mb-2"></i>
+                    <div class="font-bold text-white">برامج اللايف</div>
+                </button>
+
+                <div class="col-span-2 flex justify-center">
+                    <button onclick="switchCategory('cards', this)" id="btn-cards" class="nav-card aspect-square w-1/2 sm:w-[calc(50%-0.5rem)] p-5 rounded-2xl bg-slate-800 border-2 border-slate-700 flex flex-col items-center justify-center text-center">
+                        <i class="fa-solid fa-credit-card text-3xl sm:text-4xl text-amber-400 mb-2"></i>
+                        <div class="font-bold text-white">كروت رقمية</div>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-slate-800 border border-slate-700 rounded-2xl p-6 sm:p-8 shadow-xl">
+            <div class="flex justify-between items-center border-b border-slate-700 pb-4 mb-6">
+                <div class="flex items-center gap-3">
+                    <button id="back-btn" onclick="goBackToGrid()" class="hidden bg-slate-700 text-cyan-400 w-9 h-9 rounded-xl"><i class="fa-solid fa-arrow-right"></i></button>
+                    <div>
+                        <span class="text-xs text-slate-400" id="sub-header-label">اختر التطبيق</span>
+                        <h2 id="service-title" class="text-xl font-bold text-cyan-400">شحن الألعاب</h2>
+                    </div>
+                </div>
+            </div>
+
+            <div id="items-grid-view">
+                <div id="items-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-4"></div>
+            </div>
+
+            <div id="checkout-view" class="hidden">
+                <div class="mb-6">
+                    <label class="block text-xs font-bold text-slate-300 mb-3">اختر الباقة:</label>
+                    <div id="denom-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-3"></div>
+                </div>
+
+                <div class="mb-6">
+                    <label id="input-label" class="block text-xs font-bold text-slate-300 mb-2">أدخل البيانات:</label>
+                    <input type="text" id="user-input" class="w-full bg-slate-900 border border-slate-700 rounded-xl py-3.5 px-4 text-sm text-white outline-none focus:border-cyan-500">
+                </div>
+
+                <button onclick="submitOrder()" class="w-full bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-extrabold py-4 rounded-xl shadow-lg transition">
+                    تأكيد وإرسال الطلب
+                </button>
+            </div>
+
+            <div id="status-box" class="hidden mt-4 p-3.5 rounded-xl text-sm border text-center"></div>
+        </div>
+    </main>
+
+    <footer class="bg-slate-900 border-t border-slate-800 text-center py-4 text-xs text-slate-500">
+        جميع الحقوق محفوظة © 2026 - متجر المغيربي
+    </footer>
+
+    <script>
+        const database = {
+            games: {
+                title: 'شحن الألعاب',
+                items: [
+                    { id: 'pubg', name: 'ببجي موبايل', icon: 'fa-crosshairs', label: 'أدخل Player ID:', amounts: ['60 شدة', '325 شدة', '660 شدة', '1800 شدة'] },
+                    { id: 'freefire', name: 'فري فاير', icon: 'fa-fire', label: 'أدخل Player ID:', amounts: ['100 جوهرة', '210 جوهرة', '530 جوهرة'] },
+                    { id: 'ludo', name: 'يلا لودو', icon: 'fa-dice', label: 'أدخل User ID:', amounts: ['120,000 ذهب', '500 ماسة'] }
+                ]
+            },
+            live: {
+                title: 'برامج اللايف',
+                items: [
+                    { id: 'tiktok', name: 'تيك توك', icon: 'fa-brands fa-tiktok', label: 'أدخل اسم المستخدم (@):', amounts: ['70 عملة', '350 عملة', '700 عملة'] },
+                    { id: 'superlive', name: 'سوبر لايف', icon: 'fa-video', label: 'أدخل User ID:', amounts: ['1,000 كوينز', '5,000 كوينز'] }
+                ]
+            },
+            cards: {
+                title: 'كروت رقمية',
+                items: [
+                    { id: 'itunes', name: 'آيتونز', icon: 'fa-brands fa-apple', label: 'أدخل الواتساب / الإيميل:', amounts: ['5$ أمريكي', '10$ أمريكي', '25$ أمريكي'] },
+                    { id: 'google', name: 'جوجل بلاي', icon: 'fa-brands fa-google-play', label: 'أدخل الواتساب / الإيميل:', amounts: ['5$ أمريكي', '10$ أمريكي'] }
+                ]
+            }
+        };
+
+        let currentCategory = 'games', selectedItem = null, selectedAmount = '';
+
+        function renderItemsGrid(catKey) {
+            const grid = document.getElementById('items-grid');
+            grid.innerHTML = '';
+            database[catKey].items.forEach(item => {
+                grid.innerHTML += `
+                    <div onclick='openCheckout(${JSON.stringify(item)})' class="bg-slate-900 border border-slate-700 p-4 rounded-2xl text-center cursor-pointer hover:border-cyan-500 transition">
+                        <i class="fa-solid ${item.icon} text-2xl text-cyan-400 mb-2"></i>
+                        <div class="font-bold text-sm text-white">${item.name}</div>
+                    </div>`;
+            });
+        }
+
+        function switchCategory(catKey, el) {
+            currentCategory = catKey;
+            document.querySelectorAll('.nav-card').forEach(b => b.classList.remove('active', 'border-cyan-500'));
+            el.classList.add('active', 'border-cyan-500');
+            goBackToGrid();
+        }
+
+        function openCheckout(item) {
+            selectedItem = item;
+            document.getElementById('items-grid-view').classList.add('hidden');
+            document.getElementById('checkout-view').classList.remove('hidden');
+            document.getElementById('back-btn').classList.remove('hidden');
+            document.getElementById('input-label').innerText = item.label;
+            renderAmounts(item.amounts);
+        }
+
+        function goBackToGrid() {
+            document.getElementById('items-grid-view').classList.remove('hidden');
+            document.getElementById('checkout-view').classList.add('hidden');
+            document.getElementById('back-btn').classList.add('hidden');
+            renderItemsGrid(currentCategory);
+        }
+
+        function renderAmounts(amounts) {
+            const grid = document.getElementById('denom-grid');
+            grid.innerHTML = '';
+            selectedAmount = amounts[0];
+            amounts.forEach((amt, i) => {
+                const activeClass = i === 0 ? 'active border-cyan-500' : 'border-slate-700';
+                grid.innerHTML += `
+                    <button onclick="selectAmount('${amt}', this)" class="amount-card p-3 rounded-xl bg-slate-900 border ${activeClass} text-white font-bold text-xs sm:text-sm">
+                        ${amt}
+                    </button>`;
+            });
+        }
+
+        function selectAmount(amt, btn) {
+            selectedAmount = amt;
+            document.querySelectorAll('.amount-card').forEach(b => b.classList.remove('active', 'border-cyan-500'));
+            btn.classList.add('active', 'border-cyan-500');
+        }
+
+        async function submitOrder() {
+            const inputVal = document.getElementById('user-input').value;
+            const statusBox = document.getElementById('status-box');
+
+            if (!inputVal.trim()) {
+                statusBox.className = "mt-4 p-3.5 rounded-xl bg-rose-950/50 border border-rose-800 text-rose-300 block";
+                statusBox.innerText = "⚠️ يرجى إدخال البيانات المطلوبة!";
+                return;
+            }
+
+            statusBox.className = "mt-4 p-3.5 rounded-xl bg-slate-800 border border-cyan-700 text-cyan-300 block";
+            statusBox.innerText = "⏳ جاري إرسال الطلب إلى السيرفر...";
+
+            try {
+                const res = await fetch('/api/orders', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        categoryTitle: database[currentCategory].title,
+                        itemName: selectedItem.name,
+                        amount: selectedAmount,
+                        userId: inputVal
+                    })
+                });
+
+                const data = await res.json();
+                if (data.success) {
+                    statusBox.className = "mt-4 p-3.5 rounded-xl bg-emerald-950/50 border border-emerald-800 text-emerald-300 block";
+                    statusBox.innerText = `✅ تم إرسال الطلب بنجاح! رقم الطلب (#${data.orderId})`;
+                    document.getElementById('user-input').value = '';
+                }
+            } catch (err) {
+                statusBox.className = "mt-4 p-3.5 rounded-xl bg-rose-950/50 border border-rose-800 text-rose-300 block";
+                statusBox.innerText = "❌ حدث خطأ في الاتصال بالسيرفر.";
+            }
+        }
+
+        renderItemsGrid('games');
+    </script>
+</body>
+</html>
